@@ -1,0 +1,68 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model Admin {
+  id       Int    @id @default(autoincrement())
+  username String @unique @db.VarChar(50)
+  password String @db.VarChar(255)
+}
+
+model Siswa {
+  nis           Int             @id
+  kelas         String          @db.VarChar(10)
+  nama          String          @db.VarChar(100)
+  password      String          @db.VarChar(255)
+  is_deleted    Boolean         @default(false)
+  inputAspirasi InputAspirasi[]
+}
+
+model Kategori {
+  id_kategori   Int             @id @default(autoincrement())
+  ket_kategori  String          @db.VarChar(30)
+  is_deleted    Boolean         @default(false)
+  inputAspirasi InputAspirasi[]
+  aspirasi      Aspirasi[]
+}
+
+model InputAspirasi {
+  id_pelaporan Int      @id @default(autoincrement())
+  nis          Int
+  id_kategori  Int
+  lokasi       String   @db.VarChar(50)
+  ket          String   @db.VarChar(50)
+  created_at   DateTime @default(now())
+  
+  siswa        Siswa    @relation(fields: [nis], references: [nis])
+  kategori     Kategori @relation(fields: [id_kategori], references: [id_kategori])
+  aspirasi     Aspirasi?
+}
+
+model Aspirasi {
+  id_aspirasi  Int          @id @default(autoincrement())
+  id_pelaporan Int          @unique
+  id_kategori  Int
+  status       StatusEnum   @default(Menunggu)
+  feedback     String?      @db.Text
+  updated_at   DateTime     @updatedAt
+
+  inputAspirasi InputAspirasi @relation(fields: [id_pelaporan], references: [id_pelaporan])
+  kategori      Kategori      @relation(fields: [id_kategori], references: [id_kategori])
+}
+
+enum StatusEnum {
+  Menunggu
+  Proses
+  Selesai
+}
